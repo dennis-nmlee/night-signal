@@ -145,7 +145,7 @@ select{display:block;max-width:100%;width:100%;background:#172f34;border-radius:
 .big .prose p,.big .decision p,.big .inside p{font-size:clamp(20px,1.6vw,27px)}
 @media(hover:hover){
  .tool:hover,.line:hover,.option:enabled:hover,.doc:hover{border-color:var(--jade);background-color:#254444}
- .cta:enabled:hover,.entry .cta:hover{background:#fff3d7;color:#0b201e;transform:translateY(-2px)}
+ .cta:enabled:hover,.entry .cta:hover{background:#fff3d7;color:#0b201e;box-shadow:0 3px 14px #071b1e55}
  .link:hover,.textlink:hover{color:var(--gold)}
  .stub .line:hover{color:var(--bone)}
 }
@@ -279,4 +279,12 @@ select{display:block;max-width:100%;width:100%;background:#172f34;border-radius:
  .shade{background:linear-gradient(0deg,#041317 0%,#041317 34%,#041317dc 43%,#04131719 60%,transparent 79%,#021213a6)}
  .pitch{font-size:18px;margin:15px 0 18px}
  .entry .cta{min-height:50px}
+}
+/* Keep both speakers in the frame on a wide screen. */
+@media(min-width:801px) and (min-aspect-ratio: 801/1000) and (min-height:541px) {
+ .decidePicture,.still.wide{container-type:inline-size}
+ .decidePicture:before,.still.wide:before{content:"";position:absolute;inset:-8%;background:var(--scene) center/cover;filter:blur(28px);opacity:.32;z-index:-3}
+ .decidePicture img,.still.wide img{top:50%;height:min(100%,76cqw);transform:translateY(-50%);mask-image:linear-gradient(to bottom,transparent,black 13%,black 83%,transparent)}
+ .decidePicture:after,.still.wide:after{background:linear-gradient(90deg,transparent 80%,var(--ink)),linear-gradient(0deg,#04111490,transparent 36%)}
+ .still.wide .chapter{bottom:6%}
 }

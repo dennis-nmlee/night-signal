@@ -17,13 +17,13 @@ const icons={
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'
 };
 const icon=n=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">'+icons[n]+'</svg>';
-const asset=f=>window.ASSETS?.[f]||f, pic=s=>asset(s+'.webp'), num=n=>String(n).padStart(2,'0');
-const names=['Kit','Record','Crew'], goals=['Keep your sister close','Preserve independent evidence','Win the fitters’ support'];
+const asset=f=>window.ASSETS?.[f]||f+'?v=2', pic=s=>asset(s+'.webp'), num=n=>String(n).padStart(2,'0');
+const names=['Locals','Proof','Crew'], goals=['Word gets around','It’s in writing','The crew will help'];
 const stage=['scene','tram','scene','radio','scene','tram','scene','tram','case','scene','choice','result','end','end','ticket'];
-const slot={1:0,5:1,7:2,3:3,8:4}, item=['Dispatch 1','Dispatch 2','Dispatch 3','Radio','Evidence'], scenes=[0,2,4,6,9];
+const slot={1:0,5:1,7:2,3:3,8:4}, item=['Route 1','Route 2','Route 3','Radio','Clues'], scenes=[0,2,4,6,9];
 const fresh=()=>({c:0,p:0,saved:null,choices:[],wins:{},last:null,ending:null,started:false});
 let state=fresh(),book={sound:true,volume:80,motion:true,large:false,unlocked:[],medals:{},furthest:0},cached=true;
-const key='night-signal-37-v1';
+const key='night-signal-37-v2';
 try{const d=JSON.parse(localStorage.getItem(key)); if(d && STORY[d.game.c] && stage[d.game.p]){state=d.game; Object.assign(book,d.book)}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify({game:state,book}))}catch{cached=false}}
 let home=true,destroy=null,practice=null,track='menu',menuType='',revision=null;
@@ -55,28 +55,34 @@ function cover(){
  return '<section class="cover"><div class="poster" style="background-image:url('+pic('hero')+')"></div><div class="rain"></div><div class="shade"></div>'+
  '<header class="front"><div class="location">'+icon('tram')+' HONG KONG <i></i> 2035</div><nav>'+soundBtn()+tool('options','gear','Settings')+'</nav></header>'+
  '<div class="hero"><img class="logo" src="'+asset('logo.svg')+'" alt="Night Signal 夜行電車">'+
- '<div class="pitch">'+(has?(done?'Shift complete<br>'+book.unlocked.length+' of 7 endings found':'Chapter '+num(state.c+1)+' · '+STORY[state.c].place+'<br>'+STORY[state.c].title):'A tram missing for 22 years is calling.<br>Your mother is on the line.')+'</div>'+
+ '<div class="pitch">'+(has?(done?'Shift complete<br>'+book.unlocked.length+' of 7 endings found':'Chapter '+num(state.c+1)+' · '+STORY[state.c].place+'<br>'+STORY[state.c].title):'You drive the last tram.<br>People forget you can hear them.')+'</div>'+
  '<div class="entry">'+btn('play',has?(done?'View ending':'Resume shift'):'Start shift')+btn(has?'log':'help',icon(has?'log':'hint')+(has?'Shift log':'How to play'),'link')+'</div></div>'+
  '<footer><span>'+(has&&!done?'CH. '+num(state.c+1)+' / 08':'8 CHAPTERS &nbsp;·&nbsp; ~60 MIN')+'</span><span>'+(!cached?'SESSION ONLY':has?'SAVED ON THIS DEVICE':'')+'</span></footer></section>';
 }
 function toast(c,p){
  const prev=slot[p-1],r=state.wins[c+'-'+prev];if(!r)return '';
- return '<div class="toast '+(r.perfect?'gold':'')+'">'+(r.perfect?'✦':'✓')+' '+(prev===3?(r.perfect?'Clear signal':'Signal found'):prev===4?(r.perfect?'First deduction':'Case solved'):(r.perfect?'Perfect route':'Route clear')+' · '+r.moves+' turns')+'</div>';
+ return '<div class="toast '+(r.perfect?'gold':'')+'">'+(r.perfect?'✦':'✓')+' '+(prev===3?(r.perfect?'Clear signal':'Signal found'):prev===4?(r.perfect?'Right first time':'Case solved'):(r.perfect?'Perfect route':'Route clear')+' · '+r.moves+' turns')+'</div>';
 }
 function cinematic(art,kicker,title,words,next,heading,stamp=''){
- return '<section class="cinema"><div class="still"><img src="'+pic(art)+'" alt="">'+(heading||'')+'</div>'+
+ return '<section class="cinema"><div class="still '+(/^(n20|n21|n22|n31|n43|n51|n52|n61|n70|n81|n83|day[124578]|two|full|mike|bus|staff)$/.test(art)?'wide':'')+'" style="--scene:url('+pic(art)+')"><img src="'+pic(art)+'" alt="">'+(heading||'')+'</div>'+
  '<article class="prose">'+stamp+'<div class="kicker">'+kicker+'</div><h1>'+title+'</h1>'+first(words)+btn('next',next)+'</article></section>';
+}
+function wordsFor(c,i){
+ const words=STORY[c].scenes[i][3],follow=STORY[c].follow;
+ if(!follow||i!==follow[0])return words;
+ const line=follow[1][state.choices[c-1]];
+ return line?words+'|'+line:words;
 }
 function scene(g,d){
  const idx=scenes.indexOf(g.p),s=d.scenes[idx];
- const label=['Dispatch first car','Tune the radio','Dispatch second car','Dispatch last car',g.c===7?'Choose the crossing':'Make the call'][idx];
+ const label=['Start the run','Tune the radio','Drive on','Finish the run',g.c===7?'Talk to Lan':'Choose what to say'][idx];
  const chapter=idx===0?'<div class="chapter"><small>'+d.clock+' &nbsp; / &nbsp; '+d.zh+'</small><strong>'+d.title+'</strong></div>':'';
- return cinematic(...s,label,chapter,toast(g.c,g.p));
+ return cinematic(s[0],s[1],s[2],wordsFor(g.c,idx),label,chapter,toast(g.c,g.p));
 }
 function desk(g,d,kind){
  const t=slot[g.p], isR=kind==='tram',title=isR?Routes.levels[g.c*3+t].title:kind==='case'?d.case[0]:'Find the signal';
- const cap=practice?'Free practice':kind==='case'?'Evidence file '+num(g.c+1):isR?'Dispatch '+(t+1)+' / 3':'Cab receiver';
- const art=isR?d.art:kind==='radio'?'radio':['radio','wheel','tickets','west3','engine','crew','east2','hands'][g.c];
+ const cap=practice?'Free practice':kind==='case'?'Clues · '+num(g.c+1):isR?'Route '+(t+1)+' / 3':'Cab radio';
+ const art=isR?d.art:kind==='radio'?'radio':d.scenes[3][0];
  return '<section class="desk"><aside><img src="'+pic(art)+'" alt=""><div class="asideInfo"><div class="kicker">'+d.clock+' &nbsp; / &nbsp; '+d.zh+'</div><h2>'+d.place+'</h2><div class="sub">'+d.title+'</div><div class="checks">'+[0,3,1,2,4].map(i=>'<div class="'+(i===t?'now':state.wins[g.c+'-'+i]?'past':'')+'"><b>'+(state.wins[g.c+'-'+i]?'✓':'')+'</b>'+item[i]+'</div>').join('')+'</div></div></aside>'+
  '<div class="board"><div class="boardtop"><div class="kicker">'+icon(kind==='case'?'pin':kind)+' '+cap+'</div><h1>'+title+'</h1></div><div id="module"></div></div></section>';
 }
@@ -98,7 +104,7 @@ function evidence(g,d){
   m.innerHTML='<div class="evidence"><p class="q">'+q+'</p><div class="docs">'+docs.map(([name,line,reason],i)=>{
    let sel=x.sel.includes(i);
    return '<button class="doc" data-card="'+i+'" aria-pressed="'+sel+'"><span><b>'+name+'</b><i>'+(sel?'✓':String.fromCharCode(65+i))+'</i></span>'+line+(x.feedback&&sel?'<em>'+reason+'</em>':'')+'</button>'
-  }).join('')+'</div><p class="report" aria-live="polite">'+(x.feedback?'The pair falls short. Change a selection and try again.':x.help?'Look closely at '+docs[ok[0]][0]+'. Find the second half of the proof.':x.sel.length+' / 2 selected · Pair the two supporting records.')+'</p><div class="row"><button class="line" id="clue">'+(x.help?'Show pair':'Hint')+'</button><button class="cta" id="pair" '+(x.sel.length!==2?'disabled':'')+'>Check pair '+icon('go')+'</button></div></div>';
+  }).join('')+'</div><p class="report" aria-live="polite">'+(x.feedback?'Those two don’t answer the question. Try another pair.':x.help?'Look closely at '+docs[ok[0]][0]+'. Which other clue goes with it?':x.sel.length+' / 2 selected · Choose two clues.')+'</p><div class="row"><button class="line" id="clue">'+(x.help?'Show pair':'Hint')+'</button><button class="cta" id="pair" '+(x.sel.length!==2?'disabled':'')+'>Check pair '+icon('go')+'</button></div></div>';
   m.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{let idx=+b.dataset.card;
    if(x.sel.includes(idx))x.sel=x.sel.filter(i=>i!==idx);
    else {if(x.sel.length===2)x.sel.shift();x.sel.push(idx)}
@@ -115,26 +121,26 @@ function evidence(g,d){
 }
 function choices(g,d){
  const last=g.c===7,values=score(),opts=last?FINALS:d.options;
- const info=last?'Your allies determine which plans are ready.':g.c===0?'Each call adds one point of support. Reach two in each to unlock a joint rescue.':'One call left in this district. Your allies shape the crossing.';
- return '<section class="decision"><div class="decidePicture"><img src="'+pic(last?'east3':['kit','wheel','people','fong','engine','east1','east2'][g.c])+'" alt=""></div><article><div class="kicker">'+(last?'05:42:56 &nbsp; / &nbsp; East Depot':'Decision '+num(g.c+1)+' / 07')+'</div><h1>'+(last?'Who holds the gate?':d.choice)+'</h1><p>'+info+'</p><div class="team">'+support()+btn('allies','Details','textlink')+'</div>'+
+ const info=last?[values[0]>=2?'May can bring the baker.':'Nobody can bring the baker yet.',values[1]>=2?'You have the arrival time in writing.':'You have no written proof of arrival.',values[2]>=2?'Bo has a crew ready.':'Bo still needs a crew.'].join(' '):g.c===0?'Each choice earns one point. Get two of each to open an extra ending.':'Pick one reply. Your choice changes who can help later.';
+ return '<section class="decision"><div class="decidePicture" style="--scene:url('+pic(d.scenes[4][0])+')"><img src="'+pic(d.scenes[4][0])+'" alt=""></div><article><div class="kicker">'+(last?'Friday morning &nbsp; / &nbsp; East Depot':'On the day shift &nbsp; / &nbsp; '+num(g.c+1)+' of 07')+'</div><h1>'+(last?'What do you tell Lan?':d.choice)+'</h1><p>'+info+'</p><div class="team">'+support()+btn('allies','Details','textlink')+'</div>'+
  opts.map(([title,desc],i)=>{
  const lock=last&&((i===2&&values[2]<3)||(i===3&&Math.min(...values)<2));
- return '<button class="option" '+(lock?'disabled':'data-do="choose'+i+'"')+'><span><strong>'+title+'</strong><small>'+(lock?(i===2?'Needs 3 Crew':'Needs 2 each in Kit, Record and Crew'):desc)+'</small></span>'+(last?(lock?'◇':icon('go')):badge(i,'+1'))+'</button>'
+ return '<button class="option" '+(lock?'disabled':'data-do="choose'+i+'"')+'><span><strong>'+title+'</strong><small>'+(lock?(i===2?'Needs 3 Crew':'Needs 2 each in Locals, Proof and Crew'):desc)+'</small></span>'+(last?(lock?'◇':icon('go')):badge(i,'+1'))+'</button>'
  }).join('')+'</article></section>';
 }
 function endingFor(i,counts=score()){return [counts[1]>=3?1:0,counts[0]>=3?3:2,counts[1]>=2?5:4,6][i]}
 function aftermath(g,d){
  const k=g.choices[g.c],opt=d.options[k],un=score()[k];
- return cinematic(['kit','tickets','crew'][k],names[k]+' +1 &nbsp; / &nbsp; '+goals[k],opt[0],opt[2],'Next district',null,un===2?'<div class="toast gold">✦ Joint rescue · '+names[k]+' ready</div>':'');
+ return cinematic(opt[3],names[k]+' +1 &nbsp; / &nbsp; '+goals[k],opt[0],opt[2],g.c===6?'Try the new time':'Next chapter',null,un===2?'<div class="toast gold">✦ '+names[k]+' · 2 points</div>':'');
 }
 function epilogue(g){
  const [name,art,h,body,endArt,time,h2,body2]=ENDINGS[g.ending];
- return g.p===12?cinematic(art,'05:43 &nbsp; / &nbsp; '+name,h,body,'After the crossing'):
+ return g.p===12?cinematic(art,'Ending &nbsp; / &nbsp; '+name,h,body,'What happened next'):
  cinematic(endArt,time,h2,body2,'Collect your ticket');
 }
 function ticket(){
  const s=stars();
- return '<section class="curtain" style="background-image:linear-gradient(#041012af,#041012de),url('+pic('hero')+')"><article class="stub"><div class="kicker">'+icon('tram')+' NIGHT SIGNAL &nbsp; / &nbsp; 夜行電車</div><h1>'+ENDINGS[state.ending][0]+'</h1><p>Ending '+num(state.ending+1)+' of 07 &nbsp; · &nbsp; '+book.unlocked.length+' found</p><div class="perf"><b>24<small>Trams</small></b><b>8<small>Signals</small></b><b>'+s+'<small>Perfect / 40</small></b></div><p class="note">'+(s>=25?'A slip of paper falls out of the punch. In your mother’s hand, “I got the camera second-hand. I bought the film new.”':'WESTERN MARKET &nbsp; → &nbsp; EAST DEPOT')+'</p>'+btn('remix','Explore other endings')+btn('log','Shift log','line')+btn('home','Title screen','link')+'</article></section>';
+ return '<section class="curtain" style="background-image:linear-gradient(#041012af,#041012de),url('+pic('hero')+')"><article class="stub"><div class="kicker">'+icon('tram')+' NIGHT SIGNAL &nbsp; / &nbsp; 夜行電車</div><h1>'+ENDINGS[state.ending][0]+'</h1><p>Ending '+num(state.ending+1)+' of 07 &nbsp; · &nbsp; '+book.unlocked.length+' found</p><div class="perf"><b>24<small>Routes</small></b><b>8<small>Signals</small></b><b>'+s+'<small>Perfect / 40</small></b></div><p class="note">'+(s>=25?'A note from Fong falls out of your pocket. “You still owe me for the trousers.”':'WESTERN MARKET &nbsp; → &nbsp; EAST DEPOT')+'</p>'+btn('remix','Explore other endings')+btn('log','Shift log','line')+btn('home','Title screen','link')+'</article></section>';
 }
 function advance(){
  if(state.p===11){state.c++;state.p=0}
@@ -151,7 +157,7 @@ function render(){
  app.className=intro?'intro':'play '+k;
  if(intro){app.innerHTML=cover()}
  else{
-  music(g.p>=12?'dawn':g.p===0?'menu':k==='tram'?(g.c>2?'danger':'route'):k==='radio'?'route':g.p===10&&g.c===7?'danger':'memory',g.p<12&&g.c<7);
+  music(g.p>=9?'dawn':g.p===0?'menu':k==='tram'?(g.c>2?'danger':'route'):k==='radio'?'route':'memory',g.p<9);
   let block;
   if(k==='scene')block=scene(g,d);
   else if(k==='choice')block=choices(g,d);
@@ -183,22 +189,22 @@ function openPanel(type,title,body){
  panel.scrollTop=0;
 }
 function allies(){
- return '<p>Every choice backs one ally. Each point opens possibilities at the last gate. No points are spent.</p>'+support()+
- '<p><b>2 each</b> · All three allies can work together on a joint rescue.</p><p><b>3 Crew</b> · An emergency plan becomes available. With 2 Record as well, the fitters have protection.</p><p><b>3 Kit</b> · Your sister can find you if you disappear.</p><p><b>3 Record</b> · The inquiry can clear Lan even in her absence.</p><p>After the ending you can change earlier calls and explore every outcome.</p>';
+ return '<p>Each daytime choice adds a point. You keep every point until the end.</p>'+support()+
+ '<p><b>Locals</b> hear what you tell them. With 3 points they turn up when you ask.</p><p><b>Proof</b> means you kept notes. With 3 points you can make a better case for a ride home.</p><p><b>Crew</b> means the garage team will help. With 3 points they’ll try a new plan. Add 2 Proof to catch problems early.</p><p><b>2 of each</b> lets all three groups work together.</p><p>Once you finish, you can change earlier replies and try all seven endings.</p>';
 }
 function help(){
- openPanel('help','Your night shift','<p>You are Kai Lau, a tram dispatcher in Hong Kong. Your mother’s car vanished in 2013. Tonight, clear the line from Western Market to East Depot and find out what happened.</p>'+
- '<h3>Dispatch</h3><p>Tap stops with a mint ring. Pick up every gold call and finish at the square. Each move takes one turn. Press Run to send the tram. Match par without auto-plot for a perfect route.</p>'+
- '<h3>Tune in</h3><p>Drag the radio dials up or down, or tap + and −. Align the green wave with the gold dashes, then lock the band. A clear signal without hints earns a star.</p>'+
- '<h3>Make the call</h3><p>Pair two records to prove a fact. Solve it first try without help to earn a star. At each district, decide who gets your support. Two points in each group open a joint rescue.</p>'+
- '<p>The clock belongs to the story. Take as long as you like. Use Hint for a nudge or a complete solution. Progress saves in this browser. The shift log holds clues and completed puzzles.</p>'+btn('close','Got it'));
+ openPanel('help','Your night shift','<p>You’re Kai Lau. You used to fix trams in Hong Kong. Now you drive number 37. At night you listen to the passengers. By day you decide who gets to hear what you heard.</p>'+
+ '<h3>Drive the tram</h3><p>Tap a stop with a green ring. Visit all the gold diamonds, then reach the square and tap Run. Each move takes one turn. Par is the shortest route. Match it without Auto-plot to earn a star.</p>'+
+ '<h3>Tune the radio</h3><p>Drag a dial up or down, or tap + and −. Match the green line to the gold dashes, then lock it in. Do it without hints to earn a star.</p>'+
+ '<h3>Pick two clues</h3><p>Find the two clues that answer the question. Get it right on your first try without help to earn a star. Then decide what to say on your day shift. Each choice changes who can help at the end.</p>'+
+ '<p>Take your time. There’s no countdown. Tap Hint if you get stuck. The game saves in this browser. Open the book to read past scenes or replay puzzles.</p>'+btn('close','Got it'));
 }
 function log(){
  let list='<div class="team">'+support()+btn('allies','Support','textlink')+'</div>';
  for(let i=0;i<=state.c;i++){
   const d=STORY[i],decision=state.choices[i],now=state.c===i;
   list+='<details '+(now?'open':'')+'><summary>'+num(i+1)+' &nbsp; '+d.place+'</summary><div class="recap"><b>'+d.title+'</b>'+
-  (state.wins[i+'-4']?'<p>'+d.case[4]+'</p>':'<p>Evidence pending</p>')+
+  (state.wins[i+'-4']?'<p>'+d.case[4]+'</p>':'<p>Still looking for clues</p>')+
   (decision!=null?'<p>'+badge(decision,'+1')+' '+d.options[decision][0]+'</p>':'')+
   btn('read'+i,'Read scenes','line')+'</div></details>';
  }
@@ -207,7 +213,7 @@ function log(){
 }
 function read(i){
  const d=STORY[i],val=state.choices[i];
- openPanel('read',d.place,d.scenes.map(([a,b,h,words],k)=>i===state.c&&state.p<scenes[k]?'':'<h3>'+h+'</h3>'+first(words)).join('')+(val==null?'':'<h3>'+d.options[val][0]+'</h3><p>'+d.options[val][2]+'</p>')+btn('log','Back to log','line'));
+ openPanel('read',d.place,d.scenes.map(([a,b,h,words],k)=>i===state.c&&state.p<scenes[k]?'':'<h3>'+h+'</h3>'+first(wordsFor(i,k))).join('')+(val==null?'':'<h3>'+d.options[val][0]+'</h3><p>'+d.options[val][1]+'</p><p>'+d.options[val][2]+'</p>')+btn('log','Back to log','line'));
 }
 function options(){
  openPanel('options',home?'Settings':'Pause menu',(!home?btn('close','Resume'):'')+
@@ -240,15 +246,15 @@ function practiceMenu(){
 function remix(reset=false){
  if(reset)revision=[...state.choices];
  let counts=score(revision);
- let html='<p>Try a different history. The puzzles and your collection stay complete. Choose “Return to gate” to play this version.</p><div class="team">'+support(revision)+'</div>';
+ let html='<p>Change any reply, then talk to Lan again. You’ll keep your puzzle scores and the endings you’ve seen.</p><div class="team">'+support(revision)+'</div>';
  revision.forEach((v,i)=>{html+='<label class="selectrow">'+STORY[i].place+'<select data-revise="'+i+'">'+names.map((n,j)=>'<option value="'+j+'" '+(v===j?'selected':'')+'>'+n+' · '+STORY[i].options[j][0]+'</option>').join('')+'</select></label>'});
- html+='<p id="gatehint">Joint rescue · '+(Math.min(...counts)>=2?'ready':'needs 2 each')+'<br>Brake · '+(counts[2]>=3?'ready':'needs 3 Crew')+'</p>'+btn('gate','Return to gate');
+ html+='<p id="gatehint">Three passes · '+(Math.min(...counts)>=2?'ready':'needs 2 each')+'<br>One-month test · '+(counts[2]>=3?'ready':'needs 3 Crew')+'</p>'+btn('gate','Talk to Lan again');
  let position=reset?0:panel.scrollTop;
- openPanel('remix','Revisit your calls',html);panel.scrollTop=position;
+ openPanel('remix','Change your replies',html);panel.scrollTop=position;
  panel.querySelectorAll('select').forEach(s=>s.onchange=()=>{revision[+s.dataset.revise]=+s.value;remix()});
 }
 function credits(){
- openPanel('credits','Night Signal','<div class="kicker">夜行電車 &nbsp; / &nbsp; Hong Kong 2035</div><p>An original interactive mystery. The people, incident and tram system are fictional. The route boards are puzzles, not street maps.</p><h3>Original score</h3><p>Created with Sound. Mixed for transitions, volume and looping. Tap a track to listen.</p>'+
+ openPanel('credits','Night Signal','<div class="kicker">夜行電車 &nbsp; / &nbsp; Hong Kong 2035</div><p>A story about the people on a Hong Kong tram. The people and tram service are fictional. The routes are puzzles.</p><h3>Original score</h3><p>Created with Sound. Mixed for transitions, volume and looping. Tap a track to listen.</p>'+
  ['Night Signal','Switch Points','Crossing Time','An Upstairs Light','First Morning'].map((s,i)=>btn('song'+i,icon('radio')+' '+s,'line')).join('')+
  '<p>Story, software and art direction by OpenAI Codex. Illustrations generated with OpenAI image generation. Title lettering based on Bebas Neue and Noto Serif HK.</p>');
 }
@@ -260,7 +266,7 @@ function action(id){
  if(id==='options')return options();
  if(id==='help')return help();
  if(id==='log')return log();
- if(id==='allies')return openPanel('allies','Your allies',allies()+btn('close','Back to shift','line'));
+ if(id==='allies')return openPanel('allies','How points work',allies()+btn('close','Back to shift','line'));
  if(id==='practiceList')return practiceMenu();
  if(id==='credits')return credits();
  if(id.startsWith('song')){

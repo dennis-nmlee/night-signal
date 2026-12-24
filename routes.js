@@ -34,24 +34,24 @@
     ['Last Call','At Hill, the doors open on turns 4 and 5. Use Wait to spend one turn at a stop.','AL','G4-5',8],
     ['Counterflow','Follow the arrows on one-way rails. Unmarked rails still work in both directions.','FK','D',11,{arrows:'CB IJ IH LM'}],
     ['The Arcade','Catch the ferry crowd, then find a way down through the arcade. Watch the arrows.','KO','C0-5 H',11,{arrows:'BG IN ML IJ'}],
-    ['Wrong Way Home','Three calls, one last connection. A stop only counts inside its gold turn window.','KJ','A E H5-8',15,{arrows:'HC NI IJ CD'}],
-    ['Bank Hours','Make the numbered calls in order. An early visit does not count. You can pass through and return.','AK','I F',13,{order:true}],
+    ['Wrong Way Home','Pick up all three passengers. Check which turns each stop is open.','KJ','A E H5-8',15,{arrows:'HC NI IJ CD'}],
+    ['Bank Hours','Visit the numbered stops in order. An early visit does not count. You can pass through and return.','AK','I F',13,{order:true}],
     ['Two Connections','Make both transfers in order. The second passenger cannot board without the first.','KI','D L',16,{order:true,arrows:'BC HG IN ML'}],
-    ['Closing Bell','You choose the order. The last exchange closes on the bell.','FE','B3-6 J7-10 M',12,{}],
-    ['Red Lantern','The red echo moves every turn. Avoid the red ring and head-on crossings. Wait to let it pass.','FJ','D',10,{echo:'DIHC'}],
-    ['Passing Places','Read the red trail one turn ahead. A stop is safe as soon as the echo leaves on a different rail.','AK','I O',12,{echo:'IDCBGH'}],
-    ['Blind Corner','The fog hides the junction. Check the echo before committing to a one-way rail.','FO','D7-9 L',13,{echo:'INMH',arrows:'CB GH EJ'}],
+    ['Closing Bell','Visit all three stops. Check when each one opens and closes.','FE','B3-6 J7-10 M',12,{}],
+    ['Red Lantern','The red tram moves every turn. Avoid the red ring and head-on crossings. Wait to let it pass.','FJ','D',10,{echo:'DIHC'}],
+    ['Passing Places','Read the red trail one turn ahead. A stop is safe as soon as the red tram leaves on a different rail.','AK','I O',12,{echo:'IDCBGH'}],
+    ['Blind Corner','Check where the red tram is going before you take a one-way track.','FO','D7-9 L',13,{echo:'INMH',arrows:'CB GH EJ'}],
     ['The Relay','Visit the blue relay once to open the barred blue rails for the rest of this run.','GL','C',12,{relay:'M',locked:'CD IJ OP'}],
-    ['After Midnight','A delay at the relay will cost you a transfer. Check the windows before setting off.','MR','B0-5 K8-10',14,{relay:'O',locked:'CD IJ OP',arrows:'BA KJ'}],
-    ['Live Wires','The echo travels on its own circuit. It can cross a closed blue rail.','AR','C0-6 E10-12',15,{relay:'O',locked:'CD IJ OP',echo:'KQPOIJ'}],
+    ['After Midnight','Check the times at both gold stops. Leave time to turn on the blue rails.','MR','B0-5 K8-10',14,{relay:'O',locked:'CD IJ OP',arrows:'BA KJ'}],
+    ['Live Wires','The red tram travels on its own circuit. It can cross a closed blue rail.','AR','C0-6 E10-12',15,{relay:'O',locked:'CD IJ OP',echo:'KQPOIJ'}],
     ['The Loop','Rails go dark behind you. Cross each rail only once. You can visit a stop again by a different rail.','GF','A O K',13,{once:true}],
     ['Grandstand','Rails go dark after use. Leave yourself a route back from the relay.','MP','C L',15,{once:true,relay:'R',locked:'DJ CI IJ'}],
     ['Photo Finish','Run the circuit before the stands empty. Every rail is single-use.','GR','D N K10-12',15,{once:true,echo:'HICB'}],
     ['Parallel Lines','The inbound tracks are reserved. Use the sidings to switch between the parallel lines.','GA','Q F D6-9',17,{relay:'N',locked:'KL EF QR',arrows:'CI JI PQ'}],
-    ['Double Exposure','The echo can still use rails you have spent. Keep an escape line open for the last call.','RL','B G6-9 P J',16,{once:true,echo:'EKQPOICD'}],
+    ['Double Exposure','The red tram can use a track you’ve already crossed. Leave a way out for yourself.','RL','B G6-9 P J',16,{once:true,echo:'EKQPOICD'}],
     ['Second Hand','No waiting on this section. Take a detour if you need to lose a turn.','AF','M E0-14 H R',17,{noWait:true,echo:'KQPOIJ',arrows:'CB JI NO'}],
-    ['Outer Yard','Restore the yard circuit before the last inspection. Keep clear of the echo.','GR','C F A N5-8',16,{relay:'O',locked:'CD IJ OP',echo:'EFLK'}],
-    ['Dead Reckoning','No waiting. Every crossing cuts a rail. Time the calls around the echo.','MR','C0-6 G F O7-9',17,{once:true,noWait:true,echo:'HION',arrows:'KE HG'}],
+    ['Outer Yard','Restore the yard circuit before the last inspection. Keep clear of the red tram.','GR','C F A N5-8',16,{relay:'O',locked:'CD IJ OP',echo:'EFLK'}],
+    ['Dead Reckoning','No waiting. Use each track once and stay clear of the red tram.','MR','C0-6 G F O7-9',17,{once:true,noWait:true,echo:'HION',arrows:'KE HG'}],
     ['Night Signal','One final circuit. Cross each rail only once, power the relay and bring the tram to Yard.','AR','M E C0-5 Q',18,{once:true,relay:'J',locked:'DE JK PQ',echo:'EKQPOICD'}]
   ];
   const edgeName = (a,b) => a < b ? a+b : b+a;
@@ -103,7 +103,7 @@
       if (rail.bit & s.used) return 'This rail has gone dark. Choose a fresh one.';
     } else if (!L.wait) return 'Choose a connected stop to advance.';
     if (L.echo) {
-      if (id===phantom(L,t)) return 'The echo will arrive there at the same time.';
+      if (id===phantom(L,t)) return 'The red tram will arrive there at the same time.';
       if (phantom(L,t)===s.at && phantom(L,s.t)===id) return 'Head-on crossing. Take another rail.';
     }
     if (id===L.end && !s.on) return 'Power the blue relay first.';
@@ -156,7 +156,7 @@
   const button = (key,text) => '<button type="button" data-ract="'+key+'">'+icon(key)+text+'</button>';
   const coords = L => {
     // Offset the blocks by district so that platforms keep generous touch areas
-    // even where several tracks and the echo meet.
+    // even where several tracks and the red tram meet.
     const gap=(480-88)/(L.columns-1);
     const slopes=[[-2,2,1,-3],[-5,-4,2,4],[4,0,-4,-2],[0,-5,-3,5],[4,0,-3,0],[-2,-5,2,4],[3,0,-4,2],[0,0,0,0]][Math.floor(L.index/3)];
     return Object.fromEntries(Object.values(L.nodes).map(({id,col,row})=>[id,{
@@ -236,11 +236,11 @@
         (done?tick:L.order?'<text text-anchor="middle" fill="'+ink+'" y="5" font-size="15" font-weight="800">'+(c.index+1)+'</text>':'<circle r="4" fill="'+ink+'"/>');
       else body+='<circle r="'+(allowed?10:7.5)+'" stroke="'+(allowed?mint:'#98b5b6')+'" fill="'+ink+'" stroke-width="3"/>'+
         (allowed?'<circle r="4" fill="'+mint+'"/>':'');
-      if(echo) body+='<circle r="15" fill="none" stroke="'+red+'" stroke-width="3"/><path transform="translate(12 -12)" fill="'+red+'" stroke="#341d1f" stroke-width="1.5" d="M-9 6V-5Q0 -13 9 -5V6L5 3L0 6L-5 3Z"/>';
+      if(echo) body+='<circle r="15" fill="none" stroke="'+red+'" stroke-width="3"/><path fill-rule="evenodd" transform="translate(12 -12)" fill="'+red+'" stroke="#341d1f" stroke-width="1.5" d="M-9 6V-5Q-9 -9 -5 -9H5Q9 -9 9 -5V6L6 8H-6ZM-5 -5V0H5V-5ZM-7 9L-9 12M7 9L9 12"/>';
       body+='<text class="nr-label" text-anchor="middle" y="34" fill="'+color+'" font-size="16" font-weight="'+(current||c||end?'700':'500')+'">'+name+'</text>';
       platforms+='<g transform="translate('+x+' '+y+')">'+body+'</g>';
       const w=392/(L.columns-1)-4;
-      const label=[name,current?'current tram':end?'terminus':c?'pickup '+(c.index+1):special?'relay':'stop',echo?'echo here':danger?'echo arriving':allowed?'connected':''].filter(Boolean).join(', ');
+      const label=[name,current?'current tram':end?'terminus':c?'pickup '+(c.index+1):special?'relay':'stop',echo?'red tram here':danger?'red tram arriving':allowed?'connected':''].filter(Boolean).join(', ');
       targets+='<g role="button" tabindex="0" aria-label="'+label+'" data-rstop="'+id+'" transform="translate('+x+' '+y+')"><rect x="'+(-w/2)+'" y="-30" width="'+w+'" height="78" rx="8" fill="transparent"/></g>';
     }
     return {map:rails+symbols+platforms,targets};
@@ -257,7 +257,7 @@
     return stops.join('');
   }
   function guidance(L,s){
-    if(s.at===L.end) return 'At '+L.nodes[s.at].name+'. Tap Run to dispatch, or undo to refine your plan.';
+    if(s.at===L.end) return 'At '+L.nodes[s.at].name+'. Tap Run to drive, or Undo to change the route.';
     const missed=L.calls.find(c=>!(s.mask&c.bit) && s.t>=c.close);
     if(missed) return 'Missed '+L.nodes[missed.id].name+'. Undo a few stops or use Hint.';
     if(s.t===L.limit) return 'No turns left. Undo a few stops or use Hint.';
@@ -268,7 +268,7 @@
     }
     const choices=Object.keys(L.nodes[s.at].rail).filter(id=>typeof advance(L,s,id)!=='string');
     if(!choices.length && (!L.wait || typeof advance(L,s,s.at)==='string')) return 'No way through. Undo a stop or use Hint.';
-    if(L.echo) return 'Echo moves from '+L.nodes[phantom(L,s.t)].name+' to '+L.nodes[phantom(L,s.t+1)].name+' next.';
+    if(L.echo) return 'Red tram goes from '+L.nodes[phantom(L,s.t)].name+' to '+L.nodes[phantom(L,s.t+1)].name+' next.';
     if(!s.on) return 'Visit '+L.nodes[L.relay].name+' to open the blue rails.';
     if(s.mask===L.all) return 'All aboard. Make for '+L.nodes[L.end].name+' by turn '+L.limit+'.';
     if(!s.t && L.index===0) return 'Start at Depot. Tap Market, Quay or West.';
@@ -279,14 +279,14 @@
   function helpText(L) {
     const parts=[
       'Plot one stop at a time. The mint tram follows your taps. Each move takes one turn. Think as long as you like.',
-      'Collect all gold diamonds '+(L.order?'in numbered order':'in any order')+', then enter the checkered square before or on the limit. Tap Run to dispatch.',
+      'Collect all gold diamonds '+(L.order?'in numbered order':'in any order')+', then enter the checkered square before or on the limit. Tap Run to drive.',
       'Par is the shortest possible run. Match it without Auto-plot for a perfect route. Undo and one-step hints are free.'
     ];
     if(L.wait || L.calls.some(c=>c.close<L.limit)) parts.push('A call marked 4–6 counts on turn 4, 5 or 6.'+(L.wait?' Wait stays put for one turn and counts as a visit.':' Waiting is unavailable here.'));
     if(L.arrows.length) parts.push('Follow the white arrows on one-way rails.');
-    if(L.echo) parts.push('The red echo loops around the dotted circuit. The red ring marks its next stop. Never share a stop or travel head-on. You can follow directly behind it.');
+    if(L.echo) parts.push('The red tram loops around the dotted circuit. The red ring marks its next stop. Never share a stop or travel head-on. You can follow directly behind it.');
     if(L.relay) parts.push('Visit the blue lightning bolt to power the line. Barred blue tracks stay closed until then.');
-    if(L.once) parts.push('Never cross a rail twice. An × marks a spent rail. You can revisit a stop from a new direction.');
+    if(L.once) parts.push('Never cross a rail twice. An × marks a track you’ve used. You can revisit a stop from a new direction.');
     return parts.map(p=>'<p>'+p+'</p>').join('');
   }
   let active=null;
@@ -365,7 +365,7 @@
       const id=route[0];
       const action=id===states[n].at?'wait one turn':'tap '+L.nodes[id].name;
       const clue=lead+action;
-      prompt=clue[0].toUpperCase()+clue.slice(1)+'. Auto-plot replaces your plan and forfeits perfect.';
+      prompt=clue[0].toUpperCase()+clue.slice(1)+'. Auto-plot shows the whole route. You’ll miss the star.';
       hints++;
     }
     function run(){
