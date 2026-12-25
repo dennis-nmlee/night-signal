@@ -288,3 +288,15 @@ select{display:block;max-width:100%;width:100%;background:#172f34;border-radius:
  .decidePicture:after,.still.wide:after{background:linear-gradient(90deg,transparent 80%,var(--ink)),linear-gradient(0deg,#04111490,transparent 36%)}
  .still.wide .chapter{bottom:6%}
 }
+/* Show the whole box, including the bottom row, and keep both faces in view. */
+.option .stakes{display:block;color:var(--jade);margin-top:3px}
+@media(max-width:800px),(max-aspect-ratio:4/5){
+ .still.wide{flex:0 0 56vw;max-height:56vw}
+ .still.wide:has(.chapter):after{background:linear-gradient(0deg,var(--ink),transparent 53%)}
+ [data-art="n11"]:after,[data-art="day1"]:after{background:linear-gradient(0deg,#08151815,transparent 10%)}
+}
+@media(min-width:801px) and (min-aspect-ratio:801/1000){
+ .still.wide img{height:min(100%,65cqw)}
+ .still[data-art="n11"] img,[data-art="day1"] img{height:min(100%,61cqw);object-position:center bottom;mask-image:none}
+ .still[data-art="n11"]:after,[data-art="day1"]:after{background:linear-gradient(90deg,transparent 87%,var(--ink))}
+}
