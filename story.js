@@ -31,7 +31,7 @@ window.STORY = [
         "n13",
         "Six minutes later",
         "There they are.",
-        "Traffic has barely moved. In the mirror you see May and four others waving at the stop. The rest are just behind them.|You can’t back up. You ask the clerk at Bank to check the timetable."
+        "Traffic has barely moved. You catch a glimpse of May and four others waving at the stop. The rest are just behind them.|Rain blurs the mirror. You can’t back up, but you can check who made it to the stop. You ask the clerk at Bank for the times."
       ],
       [
         "day1",
@@ -110,7 +110,7 @@ window.STORY = [
         "n20",
         "A few nights later · Sheung Wan",
         "Mr Fong’s getting married.",
-        "So the woman at the fruit stall tells you. Fong gets on in a white suit with a red flower. The young man next to him is dressed exactly the same.|“Who’s the lucky lady?” you ask.|“Depends which one turns up.”"
+        "So the woman at the fruit stall tells you. Fong gets on in a white suit with a red flower. The young man next to him is dressed exactly the same.|“Who’s the lucky lady?” you ask.|“Depends which one turns up.”|Fong drops five parcels of suits at your feet. “Mind if we put these somewhere?”"
       ],
       [
         "n21",
@@ -122,7 +122,7 @@ window.STORY = [
         "n22",
         "Kit’s late show · On the radio",
         "“We’ve got the brides.”",
-        "“Could the three gentlemen in white please get off at the banquet hall? The camera crew is charging by the hour.”|You drop them there. Through the open doors you see all three walking down the aisle. Then somebody shouts, “Again! And smile this time, Mr Fong.”"
+        "“Could the three gentlemen in white please get off at the banquet hall? The camera crew is charging by the hour.”|You drop them there. Through the open doors you see all three walking down the aisle. Then somebody shouts, “Again! And smile this time, Mr Fong.”|A man with a camera shows you both takes. “Spot anything different?”"
       ],
       [
         "n23",
@@ -215,13 +215,13 @@ window.STORY = [
         "n30",
         "Central · Upstairs, front row",
         "The same umbrella. Again.",
-        "Kit brings a black umbrella down from the top deck. That’s the third time this week you’ve found it in the front seat.|“Want me to mention it on the show?” she asks.|“Just the umbrella and the route number. Let’s see who calls.”"
+        "Kit brings a black umbrella down from the top deck. That’s the third time this week you’ve found it in the front seat.|“Want me to mention it on the show?” she asks.|“Just the umbrella and the route number. Let’s see who calls.”|You pull out the tags for everything left upstairs this week."
       ],
       [
         "n31",
         "Outside the cinema",
         "Mr Ho has flowers behind his back.",
-        "There’s your umbrella man in his flat cap. He once chased you two stops to pay the ten cents he owed you. How does a man like that keep losing things?|Tonight he waves you on. Kit calls from the studio. “A lady heard me mention the umbrella. She wants a quiet word.”"
+        "There’s your umbrella man in his flat cap. He once chased you two stops to pay the ten cents he owed you. How does a man like that keep losing things?|Tonight he waves you on. Kit calls from the studio. “A lady heard me mention the umbrella. She wants a quiet word. Ring me back on the private line.”"
       ],
       [
         "n32",
@@ -233,7 +233,7 @@ window.STORY = [
         "n33",
         "Cinema stop · After the show",
         "One umbrella, two tickets.",
-        "On the return trip you spot Mr Ho and a woman sharing it outside the cinema. She’s the woman who got on earlier. She sells tickets at the cinema.|She waves to you. He pretends he hasn’t seen you.|At the depot you find a note from Kit. “Can we tell this story without giving them away?”"
+        "On the return trip you spot Mr Ho and a woman sharing it outside the cinema. She’s the woman who got on earlier. She sells tickets at the cinema.|She waves to you. He pretends he hasn’t seen you.|At the depot you find a little tape and a note from Kit. “Got a question for you. Sorry about the tape. My recorder ate it.”"
       ],
       [
         "day3",
@@ -326,7 +326,7 @@ window.STORY = [
         "n41",
         "Eleven minutes to go",
         "“How many after eleven?”",
-        "“Five? We can’t keep running a tram for five people.” She listens. “Start counting on Monday. I’ll take one proposal to the board on Friday morning.”|A red work tram rolls across your path. You turn up the radio to hear which track it’s taking."
+        "“Five? We can’t keep running a tram for five people.” She listens. “Start counting on Monday. I’ll take one proposal to the board on Friday morning.”|A red work tram rolls across your path. The lights on your signal panel flicker. You need to know which track it’s taking."
       ],
       [
         "n42",
@@ -338,7 +338,7 @@ window.STORY = [
         "n43",
         "Wan Chai · 11:28 pm",
         "“Two minutes to spare.”",
-        "Two men in suits hurry over. You tell Lan about the cleaners.|“Then why aren’t they on your tram?”|“They get there six minutes after I leave.”|One of the men holds a restaurant door open for her. “Find out why,” she says."
+        "Two men in suits hurry over. You tell Lan about the cleaners.|“Then why aren’t they on your tram?”|“They get there six minutes after I leave.”|One of the men holds a restaurant door open for her. “Find out why,” she says.|On the way back, you’ve got that red work tram to watch for again."
       ],
       [
         "day4",
@@ -425,7 +425,7 @@ window.STORY = [
         "n50",
         "Monday night · The official count",
         "For once, there’s a queue.",
-        "Last Monday you could have put all four passengers in a taxi. Tonight the queue runs round the corner. A man in a burgundy jacket waves at you.|He’s carrying a white suit. You recognise the red flower. He’s one of Fong’s grooms."
+        "Last Monday you could have put all four passengers in a taxi. Tonight the queue runs round the corner. A man in a burgundy jacket waves at you.|He’s carrying a white suit. You recognise the red flower. He’s one of Fong’s grooms.|He waves you over. “Someone’s mixed up our things at the back. Can you help?”"
       ],
       [
         "n51",
@@ -437,7 +437,7 @@ window.STORY = [
         "n52",
         "At the last stop",
         "“Twenty-three fares, Kai. Well done.”",
-        "The clerk hangs up. Through the window you see Fong. He hands the man in burgundy a yellow envelope. The man opens it, counts the cash and gives Fong a thumbs-up.|You park the tram and go back on foot."
+        "The clerk hangs up. Through the window you see Fong. He hands the man in burgundy a yellow envelope. The man opens it, counts the cash and gives Fong a thumbs-up.|You park the tram and walk back to Fong’s. He’s sorting through a drawer full of tags. “Give me a hand. Then I’ll show you where the money went.”"
       ],
       [
         "n53",
@@ -536,7 +536,7 @@ window.STORY = [
         "n61",
         "Happy Valley · The old workshop",
         "“Which timetable?”",
-        "Before you drove 37, you worked underneath it. You fixed the doors, checked the brakes and filled in when the driver was off.|Bo has found the work order from the week the last tram started coming in early."
+        "Before you drove 37, you worked underneath it. You fixed the doors, checked the brakes and filled in when the driver was off.|Bo has found the work order from the week the last tram started coming in early. Just as he starts to read it, the line cuts out."
       ],
       [
         "n62",
@@ -641,19 +641,19 @@ window.STORY = [
         "n71",
         "Back in the cab",
         "“How many hoses have you got?”",
-        "You’re on the phone with May. “We clean two floors at once,” she says.|“We’ve only got one wash bay.”|“Kai, we clean your garage on Sundays. Have a look behind the old paint shop.”|You get Bo on the radio."
+        "You’re on the phone with May. “We clean two floors at once,” she says.|“We’ve only got one wash bay.”|“Kai, we clean your garage on Sundays. Have a look behind the old paint shop.”|You reach for the cab phone. You still know the garage number by heart."
       ],
       [
         "n72",
         "Bo · Behind the paint shop",
         "“Well, I’ll be.”",
-        "There’s a second wash bay behind the shutter. Bo moves a stack of spare seats and tests the hose. “Good pressure. Drain’s a bit slow.”|“Wash both at once and you can leave Bank ten minutes later. I can borrow two people for a test. For every night? I’d need a second team.”"
+        "There’s a second wash bay behind the shutter. Bo moves a stack of spare seats. “The tap works. Drain’s a bit slow. I need a hand putting the hose back on.”|“Wash both at once and you can leave Bank ten minutes later. I can borrow two people for a test. For every night? I’d need a second team.”"
       ],
       [
         "n73",
         "Bank · Just after midnight",
         "You time the walk.",
-        "You leave 37 with the relief driver and walk back to Bank. May waits a full minute for the green light. You time her as she crosses.|She reaches the stop at 12:04, just like last time. “Allow two minutes to get everyone on,” she says. “Some of us have bad knees.”"
+        "You leave 37 with the relief driver and meet May outside the bank. You start your watch. A full minute goes by before the light changes.|“We usually reach the stop at 12:04,” she says. “Allow two minutes to get everyone on. Some of us have bad knees.”"
       ],
       [
         "day7",
@@ -740,7 +740,7 @@ window.STORY = [
         "n80",
         "Bank · Friday, 12:08 am",
         "All twelve.",
-        "May counts her crew twice. Your five regulars are on board. Lan reaches for her purse.|“Staff ride free,” you tell her.|“Pity. I was hoping to help with the count.”"
+        "May counts her crew twice. Your five regulars are on board. Lan reaches for her purse.|“Staff ride free,” you tell her.|“Pity. I was hoping to help with the count.”|Your regulars move up to make room. They’ve left their things on the back seat."
       ],
       [
         "n81",
@@ -758,7 +758,7 @@ window.STORY = [
         "n83",
         "East Depot · After the test",
         "Fong’s waiting in the office.",
-        "“Didn’t fancy the free ride?” you ask.|“Last time I tried to help you, it cost me eighteen fares.”|You got in at 12:21. Both trams are washed on time. Lan lays out the fare sheet. “Leave the baker out for a minute. How many did we have tonight?”"
+        "“Didn’t fancy the free ride?” you ask.|“Last time I tried to help you, it cost me eighteen fares.”|You got in at 12:21. Bo needs a hand hooking up both hoses before the crew can start. Lan lays out the fare sheet. “Leave the baker out for a minute. How many did we have tonight?”"
       ],
       [
         "day8",

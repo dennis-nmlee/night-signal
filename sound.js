@@ -78,19 +78,21 @@ window.Score = (() => {
   }
   async function play(event) {
     if (!ready()) return;
-    const id = ({win:'bell',error:'tap'})[event] || event;
+    const tone=/^chime[0-3]$/.test(event);
+    const id = tone?'bell':({win:'bell',error:'tap'})[event] || event;
     if (!['tap','run','bell'].includes(id)) return;
     const start = context.currentTime;
     if (id === 'tap' && start-lastTap < .045) return;
-    if (id === 'bell' && start-lastBell < .45) return;
+    if (!tone && id === 'bell' && start-lastBell < .45) return;
     if (id === 'tap') lastTap = start;
-    if (id === 'bell') lastBell = start;
+    if (!tone && id === 'bell') lastBell = start;
     const buffer = await load(id);
     if (!ready() || !buffer || context.currentTime-start > (id==='tap' ? .14 : .8)) return;
     const src=context.createBufferSource(), gain=context.createGain();
     src.buffer = buffer;
     if (event==='error') src.playbackRate.value=.73;
-    gain.gain.value=levels[id];
+    if(tone)src.playbackRate.value=[.76,.95,1.2,1.48][+event[5]];
+    gain.gain.value=tone ? .39 :levels[id];
     src.connect(gain).connect(output);
     fx.add(src);
     src.onended = () => { fx.delete(src); release(src,gain); };

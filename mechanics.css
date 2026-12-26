@@ -1,0 +1,73 @@
+/* Tram 37 · physical puzzles */
+.mx{--oak:repeating-linear-gradient(0deg,#19090214 1px,transparent 3px 6px),linear-gradient(96deg,#633e2a,#a87448 35%,#85502d 60%,#4c3424);max-width:min(100%,410px);margin-inline:auto;color:var(--bone);isolation:isolate}
+.mx button{font:inherit}
+.mx-counter{display:flex;align-items:center;justify-content:space-between;color:var(--thin);font:14px/1.2 var(--mono);margin:9px 0 3px;gap:5px}
+.mx-counter span:last-child{color:var(--jade)}
+.mx-counter button{font:600 15px system-ui;padding:7px 15px;color:var(--bone);min-height:42px;border-radius:7px;background:#1e393b;border:1px solid #3f5b5b}
+.mx-counter button:disabled{opacity:.43}
+.mx button:focus-visible{z-index:4}
+.mx-tray,.mx-yard,.mx-flowbox{position:relative;box-shadow:0 0 0 2px #19272a,0 0 0 3px #b58653,0 5px 15px #0005}
+.mx-tray{margin:5px auto 12px;max-width:min(100%,330px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;background:repeating-linear-gradient(10deg,#fff1 0,transparent 1px 5px),linear-gradient(170deg,#251d17,#4f3726 70%,#39281c);border-radius:6px;overflow:hidden}
+.mx-tray button{display:grid;place-content:center;border:1px solid #715c4380;transition:background .17s}
+.mx-tray button span{display:block;border-radius:50%;width:9px;height:9px;background:#251c17;box-shadow:inset 0 2px 3px #0006,0 1px 1px #e8c3786b}
+.mx-tray .mx-place{background:#68ba9d30}
+.mx-tray .mx-place span{box-shadow:0 0 0 6px #95ffcc2b,0 0 15px 3px #77ffcf70;background:var(--jade);width:15px;height:15px}
+.mx-tray button.mx-lit{background:#76debca6}
+.mx-tray button.mx-bad{background:#d357328c}
+.mx-packed{position:absolute;pointer-events:none;animation:mx-snap .25s ease-out}
+@keyframes mx-snap{from{opacity:.4;transform:translateY(-2px)}}
+.mx-shape{width:100%;height:100%;position:relative;pointer-events:none;filter:drop-shadow(0px 2px 1px #11090087)}
+.mx-shape i{display:grid;place-items:center;position:absolute;background:linear-gradient(150deg,#ffffff29,transparent 63%,#0004),var(--c);font-style:normal}
+.mx-shape.cloth i:before,.mx-shape.box i:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 3px,#14332e35 3px 4px),repeating-linear-gradient(-45deg,transparent 0 3px,#fff3 3px 4px)}
+.mx-shape.box i:before{background:linear-gradient(90deg,transparent 41%,#fae7b7a3 41% 58%,transparent 58%),linear-gradient(0deg,transparent 44%,#fbf2cc9e 44% 54%,transparent 54%);box-shadow:inset 0 0 0 2px #3b1d1244,inset 0 -4px #0002}
+.mx-shape b{position:relative;width:44%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font:700 15px var(--mono);color:#301d0a;background:linear-gradient(125deg,#fff5c3,#c28a46);box-shadow:0 2px 3px #0004,0 0 0 1px #4a3218,inset 0 0 0 2px #ffe19f}
+.mx-shelf{display:flex;gap:4px;margin-top:8px;justify-content:center;container-type:inline-size}
+.mx-shelf button{display:grid;flex:auto;place-content:center;min-width:40px;max-width:23%;background:#152e30;border:1px solid #2e4c4d;border-radius:7px;aspect-ratio:4/5;touch-action:none;min-height:60px}
+.mx-shelf button[aria-pressed=true]{background:#20403c;border-color:var(--jade);box-shadow:0 0 0 2px #7feec02b;transform:translateY(-2px)}
+.mx-shelf .mx-shape{width:calc(var(--w)*4.25cqw);height:calc(var(--h)*4.25cqw)}
+.mx-shelf .mx-shape b{width:14px;height:14px;position:absolute;z-index:1;font-size:11px;box-shadow:0 0 0 1px #573e23}
+.mx-shelf button:disabled{border-style:dashed;color:#8eafad;opacity:.6}
+/* Three brass pegs with wound reels or machined rings. */
+.mx-rack{aspect-ratio:5/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;border:1px solid #785d3e;border-radius:10px;box-shadow:inset 0 0 20px #170e08c4,0 6px 14px #0003;background:repeating-linear-gradient(90deg,#fff1 0px,transparent 1px 7px),linear-gradient(180deg,#302016,#5d422d 70%,#342417);overflow:hidden}
+.mx-steel .mx-rack{background:radial-gradient(ellipse at 70% 35%,#3a5151,#152c30 80%);border-color:#425957}
+.mx-rack:before{content:'';position:absolute;bottom:0;height:14%;left:0;right:0;background:var(--oak);box-shadow:0 -2px #dfa567,0 -5px #523825,0 -6px #f0c089}
+.mx-steel .mx-rack:before{background:linear-gradient(#395453,#132324);box-shadow:0 -2px #9cb5b7,0 -5px #283438,0 -6px #a7b6ac}
+.mx-rack button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:1px solid transparent;border-radius:8px}
+.mx-rack .mx-dest{background:#a7ffdc12;border:1px solid #8cefcf}
+.mx-post{position:absolute;width:10%;height:70%;bottom:15%;border-radius:15px 15px 1px 1px;background:linear-gradient(90deg,#744521,#ffeea6 38%,#dca651 61%,#5f3f22);box-shadow:3px 0 4px #1c100b69,inset 0 2px #fff3ae70}
+.mx-rack i{display:grid;place-items:center;height:16%;border:1px solid #553c2b;border-radius:14%/24%;font:normal 14px var(--mono);position:absolute;background:linear-gradient(90deg,#0006,transparent 15%,#fff4 27%,transparent 55%,#0006 90%,#0001),repeating-linear-gradient(#fff2 1px,transparent 2px 3px),var(--c);box-shadow:inset 0 3px #ffda83,inset 0 -3px #ba8449,0 2px 4px #0005}
+.mx-rack i.mx-lift{transform:translateY(-55%);outline:2px solid #b9ffed;box-shadow:0 4px 24px #adfeda40}
+.mx-steel .mx-rack i{border-radius:5px;border-color:#1f3337;background:linear-gradient(90deg,#64707b,#cde4e5 14%,#7e959a 31%,#444e57 46%,#2d434d 63%,#7c979d 82%,#c3d6ce 90%,#445256);box-shadow:inset 0 4px #c8ded6,inset 0 -4px #455762,0 3px 4px #04080a80}
+.mx-rack b{color:#fdf5e2;padding:1px 4px;background:#152524bc;border-radius:4px;font-weight:500}
+.mx-rack small{height:14%;display:grid;place-items:center;font-size:14px;color:#fdf4e6;text-shadow:1px 1px 2px #000;font-weight:600}
+.mx-rack button:last-child small{color:var(--jade)}
+/* Vehicles and the drawer catch share one sliding rule. */
+.mx-yard{width:calc(100% - 16px);margin:6px auto 0 2px;aspect-ratio:1;background:#1e3435;border-radius:6px;touch-action:none}
+.mx-grid,.mx-arrows{display:grid;grid-template-columns:repeat(6,1fr);position:absolute;inset:0}
+.mx-grid span{border:1px solid #a4c1bb1a}
+.mx-grid .mx-target{background:linear-gradient(0deg,#75cbb91c 0 23%,#839991 23% 27%,#75cbb91c 27% 73%,#839991 73% 77%,#75cbb91c 77%)}
+.mx-drawer .mx-yard{background:linear-gradient(#080d0db3,#080d0d78),var(--oak)}
+.mx-drawer .mx-grid .mx-target{background:linear-gradient(0deg,#eec58022 0 39%,#120d07b8 39% 61%,#eec58022 61%)}
+.mx-exit{position:absolute;top:33.3333%;height:16.6667%;width:16px;right:-14px;background:var(--jade);color:#19342b;display:grid;place-content:center;font:700 21px system-ui;border-radius:0 5px 5px 0;pointer-events:none}
+.mx-drawer .mx-exit{background:var(--gold)}
+.mx .mx-block,.mx .mx-arrows button{position:absolute;touch-action:none}
+.mx-block{padding:2px;transition:left .17s,top .17s}
+.mx-block svg{display:block;width:100%;height:100%;filter:drop-shadow(1px 2px 1px #0008)}
+.mx-block.mx-held{transition:none;z-index:2}
+.mx-block.mx-held svg,.mx-block[aria-pressed=true] svg{filter:brightness(1.25) drop-shadow(0 0 4px #bcffe7)}
+.mx-arrows button{display:grid;place-content:center;font:22px var(--mono)}
+.mx-arrows b{display:grid;place-content:center;border:1px solid var(--jade);width:34px;height:34px;border-radius:50%;background:#235048;color:#adffdb}
+.mx-drawer .mx-arrows b{border-color:var(--gold);color:#ffdda6;background:#48341a}
+/* Plumbing under the old paint shop */
+.mx-flowbox{width:calc(100% - 42px);margin:6px auto 15px;border-radius:5px}
+.mx-valves{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:1fr}
+.mx-valves button{display:grid;place-content:center;overflow:hidden;color:#384748;background:radial-gradient(ellipse,#384940,#142526);border:1px solid #50625d;min-width:0;min-height:0;position:relative}
+.mx-valves button:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 9% 9%,#9f9c81 2%,transparent 3.6%),radial-gradient(circle at 91% 91%,#9f9c81 2%,transparent 3.6%)}
+.mx-valves svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .18s ease-out}
+.mx-valves .mx-flow{background:radial-gradient(ellipse,#40574e,#1d3936);color:#73f4c4}
+.mx-port{position:absolute;left:-20px;width:20px;height:12%;transform:translateY(-50%);display:grid;place-content:center;font:800 24px system-ui;color:#082720;background:var(--jade);border-radius:4px 0 0 4px}
+.mx-port.mx-out{left:auto;right:-20px;border-radius:0 4px 4px 0;background:#b5996a;color:#353025}
+.mx-port.mx-fed{background:var(--jade);box-shadow:0 0 12px #97efcf44}
+.mx button:active{filter:brightness(1.15)}
+@media(min-width:801px) and (max-height:820px){.mx{max-width:min(100%,365px)}.mx-tray{max-width:295px}.mx-rack{aspect-ratio:1.55}}
+@media(max-width:370px){.mx-counter{font-size:13px}.mx-rack b{font-size:12px}.mx-rack small{font-size:13px}}

@@ -110,7 +110,7 @@
 
   function mount(container, chapter, opts={}) {
     if (!Number.isInteger(chapter) || !bands[chapter]) throw new RangeError('Unknown receiver chapter');
-    const list = bands[chapter];
+    const list = [bands[chapter][chapter===4?1:0]];
     const state = opts.saved;
     const valid = state && state.c===chapter && state.version===1 && Number.isInteger(state.b) && list[state.b] &&
       Array.isArray(state.v) && state.v.length===list[state.b][0].length &&
@@ -132,7 +132,7 @@
       panel.innerHTML = `
         <div class="rx-head">
           <span class="rx-station">RX <strong>${stations[chapter]}</strong> MHz</span>
-          <span class="rx-progress">Band ${b+1} / ${list.length}
+          <span class="rx-progress">${chapter===0?'Bank':'Depot'}
             <span aria-hidden="true">${list.map((_,n)=>'<i class="'+(n===b?'now':n<b?'done':'')+'"></i>').join('')}</span>
           </span>
         </div>

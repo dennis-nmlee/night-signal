@@ -17,12 +17,13 @@ const icons={
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'
 };
 const icon=n=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">'+icons[n]+'</svg>';
-const asset=f=>window.ASSETS?.[f]||f+'?v=3', pic=s=>asset(s+'.webp'), num=n=>String(n).padStart(2,'0');
+const asset=f=>window.ASSETS?.[f]||f+'?v=4', pic=s=>asset(s+'.webp'), num=n=>String(n).padStart(2,'0');
 const names=['Locals','Proof','Crew'], goals=['Word gets around','It’s in writing','The crew will help'];
 const stage=['scene','tram','scene','radio','scene','tram','scene','tram','case','scene','choice','result','end','end','ticket'];
-const slot={1:0,5:1,7:2,3:3,8:4}, item=['Route 1','Route 2','Route 3','Radio','Clues'], scenes=[0,2,4,6,9];
+const slot={1:0,5:1,7:2,3:3,8:4}, scenes=[0,2,4,6,9];
 const fresh=()=>({c:0,p:0,saved:null,choices:[],wins:{},last:null,ending:null,started:false});
 let state=fresh(),book={sound:true,volume:80,motion:true,large:false,unlocked:[],medals:{},furthest:0},cached=true;
+const types=Cab.check();
 const key='night-signal-37-v2';
 function restore(d){
  const g=d?.game;
@@ -37,6 +38,26 @@ function restore(d){
  }
  // v2 could count repeated practice submissions as campaign steps. Preserve
  // the earned result, or return to the decision if no reply was ever made.
+ if((d.schema??2)<4){
+  // Keep every completed position, score and story choice. A replaced game
+  // starts on a clean board. The unchanged ones keep their input.
+  const kind=Cab.job(g.c,g.p)?.type;
+  if(kind==='radio'&&g.saved){
+    const want=g.c===4?1:0;
+    state.saved=g.saved.b===want?{...g.saved,b:0}:null;
+  }else if(kind && !['case','route'].includes(kind))state.saved=null;
+  // An older shift may already have played all its maps, radios or cases.
+  // Don't ask it to repeat them again. Unplayed jobs stay in free practice.
+  state.retired=[];
+  for(const [type,nums] of [['route',[0,1,2]],['radio',[3]],['case',[4]]]){
+   const played=Object.keys(state.wins).filter(k=>nums.includes(+k.split('-')[1])).length;
+   let left=Math.max(0,2-played);
+   for(let c=g.c;c<8;c++)for(const p of Cab.phases){
+    if(c===g.c&&p<g.p)continue;
+    if(Cab.job(c,p).type===type&&left--<=0)state.retired.push(c+'-'+p);
+   }
+  }
+ }
  if(g.p>=11){
   const final=g.c===STORY.length-1;
   const hasEnding=final && Number.isInteger(g.ending) && !!ENDINGS[g.ending];
@@ -46,8 +67,15 @@ function restore(d){
   if(!hasEnding)state.ending=null;
  }
 }
-try{restore(JSON.parse(localStorage.getItem(key)))}catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify({schema:3,game:state,book}))}catch{cached=false}}
+function skipRetired(){
+ while(state.retired?.includes(state.c+'-'+state.p)){
+  const k=state.c+'-'+slot[state.p];
+  const mark={perfect:false,legacy:true};state.wins[k]=mark;book.medals[k]??=mark;
+  state.saved=null;state.p++;
+ }
+}
+try{restore(JSON.parse(localStorage.getItem(key)));skipRetired()}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify({schema:4,game:state,book}))}catch{cached=false}}
 let home=true,destroy=null,practice=null,track='menu',menuType='',revision=null;
 const game=()=>practice||state;
 const score=(cho=state.choices)=>names.map((_,i)=>cho.filter(v=>v===i).length);
@@ -79,10 +107,12 @@ function cover(){
  '<div class="hero"><img class="logo" src="'+asset('logo.svg')+'" alt="Night Signal 夜行電車">'+
  '<div class="pitch">'+(has?(done?'Shift complete<br>'+book.unlocked.length+' of 7 endings found':'Chapter '+num(state.c+1)+' · '+STORY[state.c].place+'<br>'+STORY[state.c].title):'You drive the last tram.<br>People forget you can hear them.')+'</div>'+
  '<div class="entry">'+btn('play',has?(done?'View ending':'Resume shift'):'Start shift')+btn(has?'log':'help',icon(has?'log':'hint')+(has?'Shift log':'How to play'),'link')+'</div></div>'+
- '<footer><span>'+(has&&!done?'CH. '+num(state.c+1)+' / 08':'8 CHAPTERS &nbsp;·&nbsp; ~60 MIN')+'</span><span>'+(!cached?'SESSION ONLY':has?'SAVED ON THIS DEVICE':'')+'</span></footer></section>';
+ '<footer><span>'+(has&&!done?'CH. '+num(state.c+1)+' / 08':'8 CHAPTERS &nbsp;·&nbsp; 40 PUZZLES')+'</span><span>'+(!cached?'SESSION ONLY':has?'SAVED ON THIS DEVICE':'')+'</span></footer></section>';
 }
 function toast(c,p){
- const prev=slot[p-1],r=state.wins[c+'-'+prev];if(!r)return '';
+ const prev=slot[p-1],r=state.wins[c+'-'+prev];if(!r||r.legacy)return '';
+ const j=Cab.job(c,p-1);
+ if(j?.mount)return '<div class="toast '+(r.perfect?'gold':'')+'">'+(r.perfect?'✦ ':'✓ ')+j.title+'</div>';
  return '<div class="toast '+(r.perfect?'gold':'')+'">'+(r.perfect?'✦':'✓')+' '+(prev===3?(r.perfect?'Clear signal':'Signal found'):prev===4?(r.perfect?'Right first time':'Case solved'):(r.perfect?'Perfect route':'Route clear')+' · '+r.moves+' turns')+'</div>';
 }
 function cinematic(art,kicker,title,words,next,heading,stamp=''){
@@ -97,16 +127,17 @@ function wordsFor(c,i){
 }
 function scene(g,d){
  const idx=scenes.indexOf(g.p),s=d.scenes[idx];
- const label=['Start the run','Tune the radio','Drive on','Finish the run',g.c===7?'Talk to Lan':'Choose what to say'][idx];
+ const job=Cab.job(g.c,g.p+1);
+ const label=idx===4?(g.c===7?'Talk to Lan':'Choose what to say'):state.retired?.includes(g.c+'-'+(g.p+1))?'Continue':job.type==='route'?(g.c===0?'Start the run':'Plan the route'):job.type==='radio'?'Tune the radio':job.title;
  const chapter=idx===0?'<div class="chapter"><small>'+d.clock+' &nbsp; / &nbsp; '+d.zh+'</small><strong>'+d.title+'</strong></div>':'';
  return cinematic(s[0],s[1],s[2],wordsFor(g.c,idx),label,chapter,toast(g.c,g.p));
 }
 function desk(g,d,kind){
- const t=slot[g.p], isR=kind==='tram',title=isR?Routes.levels[g.c*3+t].title:kind==='case'?d.case[0]:'Find the signal';
- const cap=practice?'Free practice':kind==='case'?'Clues · '+num(g.c+1):isR?'Route '+(t+1)+' / 3':'Cab radio';
- const art=isR?d.art:kind==='radio'?'radio':d.scenes[3][0];
- return '<section class="desk"><aside><img src="'+pic(art)+'" alt=""><div class="asideInfo"><div class="kicker">'+d.clock+' &nbsp; / &nbsp; '+d.zh+'</div><h2>'+d.place+'</h2><div class="sub">'+d.title+'</div><div class="checks">'+[0,3,1,2,4].map(i=>'<div class="'+(i===t?'now':state.wins[g.c+'-'+i]?'past':'')+'"><b>'+(state.wins[g.c+'-'+i]?'✓':'')+'</b>'+item[i]+'</div>').join('')+'</div></div></aside>'+
- '<div class="board"><div class="boardtop"><div class="kicker">'+icon(kind==='case'?'pin':kind)+' '+cap+'</div><h1>'+title+'</h1></div><div id="module"></div></div></section>';
+ const t=slot[g.p],job=Cab.job(g.c,g.p),title=job.title;
+ const cap=practice?'Practice':(Cab.phases.indexOf(g.p)+1)+' / 5';
+ const art=job.type==='wipe'?d.art:kind==='radio'?'radio':kind==='case'?d.scenes[3][0]:kind==='tram'?d.art:d.scenes[Math.min(3,Cab.phases.indexOf(g.p))][0];
+ return '<section class="desk"><aside><img src="'+pic(art)+'" alt=""><div class="asideInfo"><div class="kicker">'+d.clock+' &nbsp; / &nbsp; '+d.zh+'</div><h2>'+d.place+'</h2><div class="sub">'+d.title+'</div><div class="checks">'+[0,3,1,2,4].map(i=>'<div class="'+(i===t?'now':state.wins[g.c+'-'+i]?'past':'')+'"><b>'+(state.wins[g.c+'-'+i]?'✓':'')+'</b>'+Cab.bySlot(g.c,i).title+'</div>').join('')+'</div></div></aside>'+
+ '<div class="board"><div class="boardtop"><div class="kicker">'+icon(kind==='case'?'pin':kind==='cab'?'ticket':kind)+' '+cap+'</div><h1>'+title+'</h1></div><div id="module"></div></div></section>';
 }
 function record(g,result){
  if(g!==game() || slot[g.p]===undefined)return;
@@ -114,14 +145,14 @@ function record(g,result){
  if(!book.medals[id]?.perfect)book.medals[id]=result;
  if(!practice) {
   state.wins[id]=result;state.saved=null;
-  if(g.p===8){state.p++;save();return}
+  if(g.p===8&&Cab.job(g.c,g.p).type==='case'){state.p++;save();return}
   advance();
  } else {
   save();practice=null;
   // Remove all controls and callbacks from the completed practice board
   // before opening the prize or letting the player switch dialogs.
   render();
-  openPanel('prize',result.perfect?'Perfect run':'Practice complete','<p>'+STORY[g.c].place+' · '+item[slot[g.p]]+'</p><p>Your shift is saved where you left it.</p>'+btn('return','Return to shift')+btn('practiceList','More practice','line'),true);
+  openPanel('prize',result.perfect?'Perfect run':'Practice complete','<p>'+STORY[g.c].place+' · '+Cab.job(g.c,g.p).title+'</p><p>Your shift is saved where you left it.</p>'+btn('return','Return to shift')+btn('practiceList','More practice','line'),true);
  }
 }
 function evidence(g,d){
@@ -176,11 +207,12 @@ function epilogue(g){
 }
 function ticket(){
  const s=stars();
- return '<section class="curtain" style="background-image:linear-gradient(#041012af,#041012de),url('+pic('hero')+')"><article class="stub"><div class="kicker">'+icon('tram')+' NIGHT SIGNAL &nbsp; / &nbsp; 夜行電車</div><h1>'+ENDINGS[state.ending][0]+'</h1><p>Ending '+num(state.ending+1)+' of 07 &nbsp; · &nbsp; '+book.unlocked.length+' found</p><div class="perf"><b>24<small>Routes</small></b><b>8<small>Signals</small></b><b>'+s+'<small>Perfect / 40</small></b></div><p class="note">'+(s>=25?'A note from Fong falls out of your pocket. “You still owe me for the trousers.”':'WESTERN MARKET &nbsp; → &nbsp; EAST DEPOT')+'</p>'+btn('remix','Explore other endings')+btn('log','Shift log','line')+btn('home','Title screen','link')+'</article></section>';
+ return '<section class="curtain" style="background-image:linear-gradient(#041012af,#041012de),url('+pic('hero')+')"><article class="stub"><div class="kicker">'+icon('tram')+' NIGHT SIGNAL &nbsp; / &nbsp; 夜行電車</div><h1>'+ENDINGS[state.ending][0]+'</h1><p>Ending '+num(state.ending+1)+' of 07 &nbsp; · &nbsp; '+book.unlocked.length+' found</p><div class="perf"><b>'+Object.keys(state.wins).length+'<small>Puzzles</small></b><b>8<small>Chapters</small></b><b>'+s+'<small>Perfect / 40</small></b></div><p class="note">'+(s>=25?'A note from Fong falls out of your pocket. “You still owe me for the trousers.”':'WESTERN MARKET &nbsp; → &nbsp; EAST DEPOT')+'</p>'+btn('remix','Explore other endings')+btn('log','Shift log','line')+btn('home','Title screen','link')+'</article></section>';
 }
 function advance(){
  if(state.p===11){state.c++;state.p=0}
  else state.p++;
+ skipRetired();
  state.saved=null;
  book.furthest=Math.max(book.furthest,state.c);
  save();render();
@@ -188,10 +220,10 @@ function advance(){
 function cleanup(){if(typeof destroy==='function')destroy();destroy=null}
 function render(){
  cleanup();prefs();
- const g=game(),k=stage[g.p],d=STORY[g.c];
+ const g=game(),job=Cab.job(g.c,g.p),k=job?(job.mount?'cab':job.type==='route'?'tram':job.type):stage[g.p],d=STORY[g.c];
  const intro=home&&!practice;
  app.className=intro?'intro':'play '+k;
- if(intro){app.innerHTML=cover()}
+ if(intro){delete app.dataset.slot;app.innerHTML=cover()}
  else{
   music(g.p>=9?'dawn':g.p===0?'menu':k==='tram'?(g.c>2?'danger':'route'):k==='radio'?'route':'memory',g.p<9);
   let block;
@@ -202,7 +234,12 @@ function render(){
   else if(k==='ticket')block=ticket();
   else block=desk(g,d,k);
   app.innerHTML=header(g)+block;
-  let opts={sound:Score.fx,saved:g.saved,onSave:data=>{g.saved=data;if(!practice)save()},onWin:r=>record(g,r)};
+  if(job)app.dataset.slot=job.key;else delete app.dataset.slot;
+  const at=g.p;
+  let opts={sound:Score.fx,saved:g.saved,calm:!book.motion||matchMedia('(prefers-reduced-motion: reduce)').matches,
+    paused:()=>panel.open,pic,onSave:data=>{if(g===game()&&g.p===at){g.saved=data;if(!practice)save()}},
+    onWin:r=>{if(g===game()&&g.p===at)record(g,r)}};
+  if(k==='cab')destroy=Cab.mount($('#module'),job,opts);
   if(k==='tram')destroy=Routes.mount($('#module'),g.c*3+slot[g.p],opts);
   if(k==='radio')destroy=Tuner.mount($('#module'),g.c,opts);
   if(k==='case')evidence(g,d);
@@ -229,17 +266,17 @@ function allies(){
 }
 function help(){
  openPanel('help','Your night shift','<p>You’re Kai Lau. You used to fix trams in Hong Kong. Now you drive number 37. At night you listen to the passengers. By day you decide who gets to hear what you heard.</p>'+
- '<h3>Drive the tram</h3><p>Tap a stop with a green ring. Visit all the gold diamonds, then reach the square and tap Run. Each move takes one turn. Par is the shortest route. Match it without Auto-plot to earn a star.</p>'+
- '<h3>Tune the radio</h3><p>Drag a dial up or down, or tap + and −. Match the green line to the gold dashes, then lock it in. Do it without hints to earn a star.</p>'+
- '<h3>Pick two clues</h3><p>Find the two clues that answer the question. Get it right on your first try without help to earn a star. Then decide what to say on your day shift. Each choice changes who can help at the end.</p>'+
- '<p>Take your time. There’s no countdown. Tap Hint if you get stuck. The game saves in this browser. Open the book to read past scenes or replay puzzles.</p>'+btn('close','Got it'));
+ '<h3>Five jobs a chapter</h3><p>There are 40 puzzles and '+Object.keys(types).length+' ways to play. Each comes up once or twice. Look for the short instructions above each job.</p>'+
+ '<h3>Stuck?</h3><p>Tap Hint for a tip. Tap again for help finishing. You can always finish the story. Stars are just for fun.</p>'+
+ '<p>On a route, collect the gold diamonds and reach the square. On the radio, line up the two waves. When you see four clues, pick the two that answer the question.</p>'+
+ '<p>Your place is saved in this browser. Open the shift log to read past scenes or replay a finished puzzle by choice. Replays won’t change your story.</p>'+btn('close','Got it'));
 }
 function log(){
  let list='<div class="team">'+support()+btn('allies','Support','textlink')+'</div>';
  for(let i=0;i<=state.c;i++){
   const d=STORY[i],decision=state.choices[i],now=state.c===i;
   list+='<details '+(now?'open':'')+'><summary>'+num(i+1)+' &nbsp; '+d.place+'</summary><div class="recap"><b>'+d.title+'</b>'+
-  (state.wins[i+'-4']?'<p>'+d.case[4]+'</p>':'<p>Still looking for clues</p>')+
+  (state.wins[i+'-4']?'<p>'+d.case[4]+'</p>':'<p>Shift in progress</p>')+
   (decision!=null?'<p>'+badge(decision,'+1')+' '+d.options[decision][0]+'</p>':'')+
   btn('read'+i,'Read scenes','line')+'</div></details>';
  }
@@ -272,11 +309,11 @@ function practiceMenu(){
   let list=[0,3,1,2,4].map(j=>{
    let id=i+'-'+j,res=book.medals[id];
    if(!res)return '';
-   return btn('try'+id,(res.perfect?'✦ ':'✓ ')+(j<3?Routes.levels[i*3+j].title:item[j]),'line');
+   return btn('try'+id,(res.perfect?'✦ ':'✓ ')+Cab.bySlot(i,j).title,'line');
   }).join('');
   if(list)s+='<details><summary>'+num(i+1)+' &nbsp; '+d.place+'</summary>'+list+'</details>';
  });
- openPanel('practiceList','Replay puzzles',s?'<p>Improve your best marks without changing your story. ✦ means perfect.</p>'+s:'<p>Finish a puzzle to unlock free practice.</p>');
+ openPanel('practiceList','Replay puzzles',s?'<p>Only replay the jobs you want. Your story stays where you left it. ✦ means perfect.</p>'+s:'<p>Finish a puzzle to unlock free practice.</p>');
 }
 function remix(reset=false){
  if(reset)revision=[...state.choices];
